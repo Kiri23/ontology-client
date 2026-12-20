@@ -1,4 +1,4 @@
-// edit.ts — what you write on a resource: the editors that `vocabulary.add()`, `vocabulary.edit()` and
+// edit.ts — what you write on a resource: the editors that `vocabulary.addTerm()`, `vocabulary.edit()` and
 // `vocabulary.scheme(id)` hand out. Every method writes one thing and returns the editor, so they chain.
 //
 // Reading lives in terms.ts and writing here, so `label()` never means two things on the same object.
@@ -28,7 +28,7 @@ export class ResourceEditor<On extends Source = Vocabulary> {
   /** The n3 node being written on. */
   readonly node: SubjectNode;
 
-  /** Use `vocabulary.add()`, `vocabulary.edit()` or `vocabulary.scheme(id)` instead of building one. */
+  /** Use `vocabulary.addTerm()`, `vocabulary.edit()` or `vocabulary.scheme(id)` instead of building one. */
   constructor(vocabulary: On, node: SubjectNode) {
     this.vocabulary = vocabulary;
     this.node = node;
@@ -73,6 +73,14 @@ export class ResourceEditor<On extends Source = Vocabulary> {
   /** Adds a link to another resource for any predicate. The target goes by local name, by prefix or as an IRI. */
   link(predicate: string, target: string): this {
     return this.add(predicate, namedNode(this.vocabulary.iri(target)));
+  }
+
+  /**
+   * Adds a value of a datatype other than text: `.typedValue("ex:days", "7", "xsd:integer")` writes `ex:days 7`.
+   * The datatype goes by prefix or whole IRI.
+   */
+  typedValue(predicate: string, lexical: string, datatype: string): this {
+    return this.add(predicate, literal(lexical, namedNode(this.vocabulary.predicate(datatype))));
   }
 
   /**
@@ -121,7 +129,7 @@ export class ResourceEditor<On extends Source = Vocabulary> {
  * Writes on a term.
  *
  * ```ts
- * vocab.add("harness").label("Harness").definition("…").broader("provider");
+ * vocab.addTerm("harness").label("Harness").definition("…").broader("provider");
  * vocab.edit("harness").altLabel("Arnés", "es");
  * ```
  */
@@ -146,7 +154,7 @@ export class TermEditor extends ResourceEditor {
     return this.link(`${SKOS}related`, term);
   }
 
-  /** Puts the term in a concept scheme (`skos:inScheme`). `vocabulary.add()` already does it when there is one. */
+  /** Puts the term in a concept scheme (`skos:inScheme`). `vocabulary.addTerm()` already does it when there is one. */
   inScheme(scheme: string): this {
     return this.link(`${SKOS}inScheme`, scheme);
   }
