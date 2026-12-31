@@ -223,7 +223,15 @@ button {
   gap: 0.3rem;
   margin: 0 0 0.6rem;
   padding: 0.6rem 0.75rem;
-  background: var(--papel-ficha);
+  /* Un valor largo se desplaza acá adentro: los dos botones quedan a la vista. La sombra avisa que hay más. */
+  max-height: 35svh;
+  overflow-y: auto;
+  background:
+    linear-gradient(var(--papel-ficha) 40%, transparent) top / 100% 2rem no-repeat local,
+    linear-gradient(transparent, var(--papel-ficha) 60%) bottom / 100% 2rem no-repeat local,
+    linear-gradient(var(--tinta-suave), transparent) top / 100% 0.5rem no-repeat scroll,
+    linear-gradient(transparent, var(--tinta-suave)) bottom / 100% 0.5rem no-repeat scroll,
+    var(--papel-ficha);
   border-radius: 3px;
 }
 
